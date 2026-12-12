@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eigenprofil</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0d0d0d">
+<style>
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#0d0d0d;color:#e8e8e8;font:18px/1.4 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+  img{width:96px;height:96px}
+  a.btn{display:inline-block;padding:14px 28px;border-radius:12px;background:#2b70d6;color:#fff;text-decoration:none;font-weight:600}
+  p{max-width:28em;color:#aaa;margin:0}
+  #install{display:none}
+</style>
+</head>
+<body>
+<img src="icon-192.png" alt="">
+<h1 style="margin:0;font-size:24px">Eigenprofil</h1>
+<a class="btn" id="go" href="https://claude.ai/artifact/TDjB7NFvJn4kiZuS7omnBn">Öffnen</a>
+<a class="btn" id="install" href="#">Als App installieren</a>
+<p id="hint">Zum Installieren in Chrome: Menü ⋮ → „Installieren und Verknüpfung erstellen“ → „Installieren“.</p>
+<script>
+  const ZIEL = 'https://claude.ai/artifact/TDjB7NFvJn4kiZuS7omnBn';
+  const alsApp = matchMedia('(display-mode: standalone)').matches;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  if (alsApp) {
+    document.getElementById('hint').textContent = 'Eigenprofil wird geöffnet …';
+    location.replace(ZIEL);
+  } else {
+    let prompt = null;
+    addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault(); prompt = e;
+      const b = document.getElementById('install'); b.style.display = 'inline-block';
+      b.onclick = async (ev) => { ev.preventDefault(); prompt.prompt(); await prompt.userChoice; prompt = null; b.style.display = 'none'; };
+    });
+    addEventListener('appinstalled', () => { document.getElementById('hint').textContent = 'Installiert. Du findest Eigenprofil jetzt auf dem Startbildschirm.'; });
+  }
+</script>
+</body>
+</html>
